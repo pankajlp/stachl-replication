@@ -1,0 +1,31 @@
+# Rebuild the modeling table from the public inputs and compare it to the shipped clusterdata.RDS
+suppressMessages({library(dplyr)})
+root = Sys.getenv("OSF_DIR", "../upstream/extracted/Personality_Prediction/OSF-Repo/data/modeling")
+sr = read.csv2(file.path(root, "selfreports/OCEAN.csv"), stringsAsFactors = FALSE)
+f  = data.frame(readRDS(file.path(root, "sensing_data/features.RDS")))
+cl = readRDS(file.path(root, "clusterdata.RDS"))
+cat("selfreports", dim(sr), " unique ids", n_distinct(sr$userId), "\n")
+cat("features", dim(f), " unique ids", n_distinct(f$userId), " id overlap", length(intersect(f$userId, sr$userId)), "\n")
+cat("clusterdata", dim(cl), "\n")
+print(table(sr$study, useNA = "ifany"))
+print(sapply(sr[c("O","C","E","A","ES")], class))
+targets = setdiff(colnames(sr), c("study","userId"))
+cat("target-like cols missing from clusterdata:", setdiff(targets, colnames(cl)), "\n")
+extra = setdiff(colnames(cl), colnames(f))
+cat("clusterdata cols not in features:", length(extra), "\n"); print(extra)
+cat("non-numeric cols in clusterdata:", names(which(!sapply(cl, is.numeric))), "\n")
+sus = grep("study|user|^id|age|gender|educ|device|model|version", colnames(cl), ignore.case = TRUE, value = TRUE)
+cat("suspicious name matches:", length(sus), "\n"); print(head(sus, 60))
+# row alignment: does each clusterdata row's self-report equal the right person's?
+key = paste(sr$age, sr$gender, sr$O, sr$C, sr$E, sr$A, sr$ES, sr$E2.Sociableness)
+kc  = paste(cl$age, cl$gender, cl$O, cl$C, cl$E, cl$A, cl$ES, cl$E2.Sociableness)
+cat("cluster rows whose label profile exists in OCEAN:", sum(kc %in% key), "of", nrow(cl), "\n")
+cat("dup rows in clusterdata:", sum(duplicated(cl)), " dup label profiles:", sum(duplicated(kc)), "\n")
+# per-target NA
+print(summary(colSums(is.na(cl[targets[targets %in% colnames(cl)]]))))
+res = readRDS(file.path(root, "results/benchmark/res.RDS"))
+out = do.call(rbind, lapply(names(res), function(p) do.call(rbind, lapply(names(res[[p]]), function(a){
+  m = res[[p]][[a]]$measures.test
+  data.frame(target=p, algo=gsub("regr\\.|\\.impute.*|\\.dropconst.*","",a), n=nrow(m), med_r=median(m$pearsonsr,na.rm=TRUE), mean_r=mean(m$pearsonsr,na.rm=TRUE), med_rsq=median(m$rsq,na.rm=TRUE), mean_rsq=mean(m$rsq,na.rm=TRUE))}))))
+options(width=140); print(out[out$algo!="featureless",], digits=3, row.names=FALSE)
+saveRDS(out, "published_summary.RDS")

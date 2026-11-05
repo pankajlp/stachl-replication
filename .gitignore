@@ -1,0 +1,12 @@
+# Authors' data (download from osf.io/kqjhr)
+upstream/
+
+# Generated outputs (rerun scripts to rebuild)
+scripts/*.RDS
+scripts/*.log
+
+# Private notes and email drafts
+EMAIL_*.md
+
+# OS
+.DS_Store
