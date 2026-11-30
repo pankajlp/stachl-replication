@@ -3,13 +3,13 @@
 "Predicting personality from patterns of behavior collected with smartphones"
 doi 10.1073/pnas.1920484117. Materials: https://osf.io/kqjhr (Personality_Prediction_rev2.zip)
 
-Checked 2026-11-02. Nothing has been sent to the authors.
+Pankaj Kumar, checked 2026-11-02. Independent work.
 
 ## Bottom line
 
 The paper holds up. We found no data-processing bug, and the main results reproduced. They also held in a stricter test the paper didn't run: training on two studies and predicting the third.
 
-This is not another Beck. It's a positive replication, and a useful one.
+It's a positive replication, and a useful one: the main claim survives a test the paper didn't run.
 
 ## Why this paper
 
